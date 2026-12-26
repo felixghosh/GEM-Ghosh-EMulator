@@ -1,8 +1,8 @@
-FLAGS = -Wall -Wextra -pedantic $(DEBUG_FLAGS) $(OPTIMIZATION_FLAGS)
+FLAGS = -std=c23 -Wall -Wextra -pedantic $(DEBUG_FLAGS) $(OPTIMIZATION_FLAGS)
 DEBUG_FLAGS = -g -DGCL_DEBUG -fanalyzer -Wshadow -Wconversion -Wdouble-promotion -Wundef -fsanitize=address,undefined
 OPTIMIZATION_FLAGS = 
 GEM_OBJECTS = obj/gem.o
-CC = gcc
+CC = gcc-14
 LIBS = -lgcl
 INCLUDES = -I include
 
@@ -15,7 +15,7 @@ release: $(GEM_OBJECTS) $(LIBS)
 	$(CC) $(FLAGS) $(INCLUDES) $(GEM_OBJECTS) $(LIBS) -o gem
 
 test: debug
-	./gem ../GAS-Ghosh_ASsembler/out.bin
+	./gem bin/test1.bin
 
 clear:
 	rm a.out $(GEM_OBJECTS)
