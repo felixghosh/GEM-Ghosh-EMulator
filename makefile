@@ -14,6 +14,9 @@ release: OPTIMIZATION_FLAGS = -O3
 release: $(GEM_OBJECTS) $(LIBS) 
 	$(CC) $(FLAGS) $(INCLUDES) $(GEM_OBJECTS) $(LIBS) -o gem
 
+test: debug
+	./gem ../GAS-Ghosh_ASsembler/out.bin
+
 clear:
 	rm a.out $(GEM_OBJECTS)
 
