@@ -1,7 +1,7 @@
 FLAGS = -std=c23 -Wall -Wextra -pedantic $(DEBUG_FLAGS) $(OPTIMIZATION_FLAGS)
 DEBUG_FLAGS = -g -DGCL_DEBUG -fanalyzer -Wshadow -Wconversion -Wdouble-promotion -Wundef -fsanitize=address,undefined
 OPTIMIZATION_FLAGS = 
-GEM_OBJECTS = obj/gem.o
+GEM_OBJECTS = obj/gem.o obj/util.o
 CC = gcc-14
 LIBS = -lgcl
 INCLUDES = -I include
@@ -31,3 +31,6 @@ clean: clear release
 
 obj/gem.o: src/gem.c include/gem.h
 	$(CC) -c $(FLAGS) $(INCLUDES) src/gem.c -o obj/gem.o
+
+obj/util.o: src/util.c include/util.h
+	$(CC) -c $(FLAGS) $(INCLUDES) src/util.c -o obj/util.o

@@ -7,6 +7,7 @@
 #include <gcl_debug.h>
 
 #include "gem.h"
+#include "util.h"
 
 gisa_machine_t machine = {0};
 bool running = false;
@@ -137,7 +138,6 @@ void execute_movu(uint16_t instruction) {
     machine.registers[rx] |= (uint16_t)(ix << 8);
     machine.program_counter += 2;
 }
-
 
 void execute_jmpz(uint16_t instruction) {
     uint8_t rx;
@@ -305,7 +305,6 @@ int main(int argc, char *argv[]) {
     //Program initialization
     debug_printf(1, "\n%sGEM%s: %sG%shosh %sEM%sulator Version 0.1\n\n", GCL_GREEN, GCL_END, GCL_BOLD, GCL_END, GCL_BOLD, GCL_END);
 
-
     //Load instructions into main memory
     uint8_t instruction[2];
     uint16_t address = 0;
@@ -324,7 +323,17 @@ int main(int argc, char *argv[]) {
         execute_next_instruction();
     }
 
+    debug_printf(2, "%sProgram finished Executing! Dumping machine state!\n%s", GCL_YELLOW, GCL_END);
+    if(gcl_program_verbosity_level >= 2) {
+        print_regs(  &machine);
+        print_pc(    &machine);
+        print_memory(&machine, 0x0006, 3);
+        printf("\n ............. \n\n");
+        print_memory(&machine, 0xFFF8, 3);
+    }
+    
     debug_printf(1, "\n%sPROGRAM TERMINATED SUCESSFULLY! SHUTTING DOWN!\n\n%s", GCL_GREEN, GCL_END);
+    
 
     return(EXIT_SUCCESS);
 }
