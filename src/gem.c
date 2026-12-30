@@ -14,153 +14,157 @@ bool running = false;
 char *src_filename;
 FILE *src_file;
 
-void execute_add(uint16_t instruction) {
-    uint8_t dst_reg, src_reg_a, src_reg_b;
-    dst_reg =   (uint8_t)((instruction & 0x0F00) >> 8);
-    src_reg_a = (uint8_t)((instruction & 0x00F0) >> 4);
-    src_reg_b = (uint8_t)((instruction & 0x000F)     );
+void decode_a_type_instruction(uint16_t instr, uint8_t *rx, uint8_t *ry, uint8_t *rz) {
+    *rx = (uint8_t)((instr & 0x0F00) >> 8);
+    *ry = (uint8_t)((instr & 0x00F0) >> 4);
+    *rz = (uint8_t)((instr & 0x000F)     );
+}
 
-    debug_printf(3, "ADD: dst_reg (r%u): %u, src_reg_a (r%u): %u, src_reg_b (r%u): %u\n", 
-        dst_reg, machine.registers[dst_reg], src_reg_a, machine.registers[src_reg_a], src_reg_b, machine.registers[src_reg_b]);
-    machine.registers[dst_reg] = machine.registers[src_reg_a] + machine.registers[src_reg_b];
+void decode_b_type_instruction(uint16_t instr, uint8_t *rx, uint8_t *ry, uint8_t *ix) {
+    *rx = (uint8_t)((instr & 0x0F00) >> 8);
+    *ry = (uint8_t)((instr & 0x00F0) >> 4);
+    *ix = (uint8_t)((instr & 0x000F)     );
+}
+
+void decode_c_type_instruction(uint16_t instr, uint8_t *rx, uint8_t *ix) {
+    *rx = (uint8_t)((instr & 0x0F00) >> 8);
+    *ix = (uint8_t)((instr & 0x00FF)     );
+}
+
+void decode_d_type_instruction(uint16_t instr, uint8_t *rx) {
+    *rx = (uint8_t)((instr & 0x0F00) >> 8);
+}
+
+void execute_add(uint16_t instruction) {
+    uint8_t rx, ry, rz;
+    decode_a_type_instruction(instruction, &rx, &ry, &rz);
+
+    debug_printf(3, "ADD: rx (r%u): %u, ry (r%u): %u, rz (r%u): %u\n", 
+        rx, machine.registers[rx], ry, machine.registers[ry], rz, machine.registers[rz]);
+    machine.registers[rx] = machine.registers[ry] + machine.registers[rz];
     machine.program_counter += 2;
 }
 
 void execute_addi(uint16_t instruction) {
-    uint8_t dst_reg, src_reg_a, src_imm_b;
-    dst_reg =   (uint8_t)((instruction & 0x0F00) >> 8);
-    src_reg_a = (uint8_t)((instruction & 0x00F0) >> 4);
-    src_imm_b = (uint8_t)((instruction & 0x000F)     );
+    uint8_t rx, ry, ix;
+    decode_b_type_instruction(instruction, &rx, &ry, &ix);
 
-    debug_printf(3, "ADDI: dst_reg (r%u): %u, src_reg_a (r%u): %u, src_imm_b: %u\n", 
-        dst_reg, machine.registers[dst_reg], src_reg_a, machine.registers[src_reg_a], src_imm_b);
-    machine.registers[dst_reg] = machine.registers[src_reg_a] + src_imm_b;
+    debug_printf(3, "ADDI: rx (r%u): %u, ry (r%u): %u, ix: %u\n", 
+        rx, machine.registers[rx], ry, machine.registers[ry], ix);
+    machine.registers[rx] = machine.registers[ry] + ix;
     machine.program_counter += 2;
 }
 
 void execute_sub(uint16_t instruction) {
-    uint8_t dst_reg, src_reg_a, src_reg_b;
-    dst_reg =   (uint8_t)((instruction & 0x0F00) >> 8);
-    src_reg_a = (uint8_t)((instruction & 0x00F0) >> 4);
-    src_reg_b = (uint8_t)((instruction & 0x000F)     );
+    uint8_t rx, ry, rz;
+    decode_a_type_instruction(instruction, &rx, &ry, &rz);
 
-    debug_printf(3, "SUB: dst_reg (r%u): %u, src_reg_a (r%u): %u, src_reg_b (r%u): %u\n", 
-        dst_reg, machine.registers[dst_reg], src_reg_a, machine.registers[src_reg_a], src_reg_b, machine.registers[src_reg_b]);
-    machine.registers[dst_reg] = machine.registers[src_reg_a] - machine.registers[src_reg_b];
+    debug_printf(3, "SUB: rx (r%u): %u, ry (r%u): %u, rz (r%u): %u\n", 
+        rx, machine.registers[rx], ry, machine.registers[ry], rz, machine.registers[rz]);
+    machine.registers[rx] = machine.registers[ry] - machine.registers[rz];
     machine.program_counter += 2;
 }
 
 void execute_and(uint16_t instruction) {
-    uint8_t dst_reg, src_reg_a, src_reg_b;
-    dst_reg =   (uint8_t)((instruction & 0x0F00) >> 8);
-    src_reg_a = (uint8_t)((instruction & 0x00F0) >> 4);
-    src_reg_b = (uint8_t)((instruction & 0x000F)     );
+    uint8_t rx, ry, rz;
+    decode_a_type_instruction(instruction, &rx, &ry, &rz);
 
-    machine.registers[dst_reg] = machine.registers[src_reg_a] & machine.registers[src_reg_b];
+    machine.registers[rx] = machine.registers[ry] & machine.registers[rz];
     machine.program_counter += 2;
 }
 
 void execute_or(uint16_t instruction) {
-    uint8_t dst_reg, src_reg_a, src_reg_b;
-    dst_reg =   (uint8_t)((instruction & 0x0F00) >> 8);
-    src_reg_a = (uint8_t)((instruction & 0x00F0) >> 4);
-    src_reg_b = (uint8_t)((instruction & 0x000F)     );
+    uint8_t rx, ry, rz;
+    decode_a_type_instruction(instruction, &rx, &ry, &rz);
 
-    machine.registers[dst_reg] = machine.registers[src_reg_a] | machine.registers[src_reg_b];
+    machine.registers[rx] = machine.registers[ry] | machine.registers[rz];
     machine.program_counter += 2;
 }
 
 void execute_lsft(uint16_t instruction) {
-    uint8_t dst_reg, src_imm;
-    dst_reg =   (uint8_t)((instruction & 0x0F00) >> 8);
-    src_imm = (uint8_t)((instruction & 0x00FF)     );
+    uint8_t rx, ix;
+    decode_c_type_instruction(instruction, &rx, &ix);
 
-    machine.registers[dst_reg] = (uint16_t)(machine.registers[dst_reg] << src_imm);
+    machine.registers[rx] = (uint16_t)(machine.registers[rx] << ix);
     machine.program_counter += 2;
 }
 
 void execute_read(uint16_t instruction) {
-    uint8_t dst_reg, src_reg_a, src_imm_b;
-    dst_reg =   (uint8_t)((instruction & 0x0F00) >> 8);
-    src_reg_a = (uint8_t)((instruction & 0x00F0) >> 4);
-    src_imm_b = (uint8_t)((instruction & 0x000F)     );
+    uint8_t rx, ry, ix;
+    decode_b_type_instruction(instruction, &rx, &ry, &ix);
 
-    machine.registers[dst_reg] = *(uint16_t*)(machine.memory + (machine.registers[src_reg_a] + src_imm_b));
+    machine.registers[rx] = *(uint16_t*)(machine.memory + (machine.registers[ry] + ix));
     machine.program_counter += 2;
 }
 
 void execute_write(uint16_t instruction) {
-    uint8_t src_reg_a, src_reg_b, src_imm_c;
-    src_reg_a = (uint8_t)((instruction & 0x0F00) >> 8);
-    src_reg_b = (uint8_t)((instruction & 0x00F0) >> 4);
-    src_imm_c = (uint8_t)((instruction & 0x000F)     );
+    uint8_t rx, ry, ix;
+    decode_b_type_instruction(instruction, &rx, &ry, &ix);
 
-    debug_printf(3, "WRITE: dst_reg (r%u): %u, src_reg_a (r%u): %u, src_imm_c: %u\n", 
-        src_reg_a, machine.registers[src_reg_a], src_reg_b, machine.registers[src_reg_b], src_imm_c);
-    *(uint16_t*)(machine.memory + (machine.registers[src_reg_b] + src_imm_c)) = machine.registers[src_reg_a];
+    debug_printf(3, "WRITE: rx (r%u): %u, ry (r%u): %u, ix: %u\n", 
+        rx, machine.registers[rx], ry, machine.registers[ry], ix);
+    *(uint16_t*)(machine.memory + (machine.registers[ry] + ix)) = machine.registers[rx];
     machine.program_counter += 2;
 }
 
 void execute_movl(uint16_t instruction) {
-    uint8_t dst_reg, src_imm;
-    dst_reg =   (uint8_t)((instruction & 0x0F00) >> 8);
-    src_imm = (uint8_t)((instruction & 0x00FF)     );
-    uint8_t upper_bits_sign_extended = (src_imm & 0b10000000) == 0b10000000 ? 
+    uint8_t rx, ix;
+    decode_c_type_instruction(instruction, &rx, &ix);
+    uint8_t upper_bits_sign_extended = (ix & 0b10000000) == 0b10000000 ? 
                                             0xFF : 
                                             0x00;
 
-    debug_printf(3, "MOVL: dst_reg (r%u): %u, src_imm: %u\n", 
-        dst_reg, machine.registers[dst_reg], src_imm);
-    machine.registers[dst_reg] = (uint16_t)(upper_bits_sign_extended << 8 | src_imm);
+    debug_printf(3, "MOVL: rx (r%u): %u, ix: %u\n", 
+        rx, machine.registers[rx], ix);
+    machine.registers[rx] = (uint16_t)(upper_bits_sign_extended << 8 | ix);
     machine.program_counter += 2;
 }
 
 void execute_movu(uint16_t instruction) {
-    uint8_t dst_reg, src_imm;
-    dst_reg =   (uint8_t)((instruction & 0x0F00) >> 8);
-    src_imm = (uint8_t)((instruction & 0x00FF)     );
+    uint8_t rx, ix;
+    decode_c_type_instruction(instruction, &rx, &ix);
 
-    debug_printf(3, "MOVU: dst_reg (r%u): %u, src_imm: %u\n", 
-        dst_reg, machine.registers[dst_reg], src_imm);
-    machine.registers[dst_reg] |= (uint16_t)(src_imm << 8);
+    debug_printf(3, "MOVU: rx (r%u): %u, ix: %u\n", 
+        rx, machine.registers[rx], ix);
+    machine.registers[rx] |= (uint16_t)(ix << 8);
     machine.program_counter += 2;
 }
 
 
 void execute_jmpz(uint16_t instruction) {
-    uint8_t src_reg;
-    src_reg =   (uint8_t)((instruction & 0x0F00) >> 8);
+    uint8_t rx;
+    decode_d_type_instruction(instruction, &rx);
 
-    debug_printf(3, "JMPZ: src_reg (r%u): %u addr_reg: %u PC: %u\n", 
-        src_reg, machine.registers[src_reg], machine.registers[ADDR_REG_INDEX], machine.program_counter);
-    machine.program_counter = machine.registers[src_reg] == 0 ? 
+    debug_printf(3, "JMPZ: rx (r%u): %u addr_reg: %u PC: %u\n", 
+        rx, machine.registers[rx], machine.registers[ADDR_REG_INDEX], machine.program_counter);
+    machine.program_counter = machine.registers[rx] == 0 ? 
                                 machine.registers[ADDR_REG_INDEX] : 
                                 machine.program_counter + 2;
 }
 
 void execute_jmpnz(uint16_t instruction) {
-    uint8_t src_reg;
-    src_reg =   (uint8_t)((instruction & 0x0F00) >> 8);
-    machine.program_counter = machine.registers[src_reg] != 0 ? 
+    uint8_t rx;
+    decode_d_type_instruction(instruction, &rx);
+    machine.program_counter = machine.registers[rx] != 0 ? 
                                 machine.registers[ADDR_REG_INDEX] : 
                                 machine.program_counter + 2;
 }
 
 void execute_output(uint16_t instruction) {
-    uint8_t src_reg;
-    src_reg =   (uint8_t)((instruction & 0x0F00) >> 8);
+    uint8_t rx;
+    decode_d_type_instruction(instruction, &rx);
 
-    putc((char)(machine.registers[src_reg] & 0x00FF), stdout);
+    putc((char)(machine.registers[rx] & 0x00FF), stdout);
     machine.program_counter += 2;
 }
 
 void execute_input(uint16_t instruction) {
-    uint8_t src_reg;
-    src_reg =   (uint8_t)((instruction & 0x0F00) >> 8);
+    uint8_t rx;
+    decode_d_type_instruction(instruction, &rx);
 
-    debug_printf(3, "INPUT: src_reg (r%u): %u\n", 
-        src_reg, machine.registers[src_reg]);
-    machine.registers[src_reg] = (uint16_t)(0xFF00 & 0x00) | (0x00FF & (uint8_t)getc(stdin));
+    debug_printf(3, "INPUT: rx (r%u): %u\n", 
+        rx, machine.registers[rx]);
+    machine.registers[rx] = (uint16_t)(0xFF00 & 0x00) | (0x00FF & (uint8_t)getc(stdin));
     machine.program_counter += 2;
 }
 
