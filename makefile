@@ -14,13 +14,19 @@ release: OPTIMIZATION_FLAGS = -O3
 release: $(GEM_OBJECTS) $(LIBS) 
 	$(CC) $(FLAGS) $(INCLUDES) $(GEM_OBJECTS) $(LIBS) -o gem
 
-test: debug
-	./gem bin/test1.bin
+test: debug compile_test
+	./test/test_gem
+
+compile_test:
+	$(CC) $(FLAGS) $(INCLUDES) $(LIBS) test/test_gem.c -o test/test_gem
+
+test_legacy: debug
+	./gem test/test_programs/legacy_and_others/bin/test1.bin
 
 clear:
-	rm a.out $(GEM_OBJECTS)
+	rm gem $(GEM_OBJECTS)
 
-clean: clear main
+clean: clear release
 
 obj/gem.o: src/gem.c include/gem.h
 	$(CC) -c $(FLAGS) $(INCLUDES) src/gem.c -o obj/gem.o
