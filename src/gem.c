@@ -2,8 +2,9 @@
 #include <stdlib.h>
 #include <errno.h>
 #include <string.h>
-#include <gcl_colors.h>
 #include <stdbool.h>
+#include <gcl_colors.h>
+#include <gcl_debug.h>
 
 #include "gem.h"
 
@@ -19,6 +20,8 @@ void execute_add(uint16_t instruction) {
     src_reg_a = (uint8_t)((instruction & 0x00F0) >> 4);
     src_reg_b = (uint8_t)((instruction & 0x000F)     );
 
+    debug_printf(3, "ADD: dst_reg (r%u): %u, src_reg_a (r%u): %u, src_reg_b (r%u): %u\n", 
+        dst_reg, machine.registers[dst_reg], src_reg_a, machine.registers[src_reg_a], src_reg_b, machine.registers[src_reg_b]);
     machine.registers[dst_reg] = machine.registers[src_reg_a] + machine.registers[src_reg_b];
     machine.program_counter += 2;
 }
@@ -29,6 +32,8 @@ void execute_addi(uint16_t instruction) {
     src_reg_a = (uint8_t)((instruction & 0x00F0) >> 4);
     src_imm_b = (uint8_t)((instruction & 0x000F)     );
 
+    debug_printf(3, "ADDI: dst_reg (r%u): %u, src_reg_a (r%u): %u, src_imm_b: %u\n", 
+        dst_reg, machine.registers[dst_reg], src_reg_a, machine.registers[src_reg_a], src_imm_b);
     machine.registers[dst_reg] = machine.registers[src_reg_a] + src_imm_b;
     machine.program_counter += 2;
 }
@@ -39,6 +44,8 @@ void execute_sub(uint16_t instruction) {
     src_reg_a = (uint8_t)((instruction & 0x00F0) >> 4);
     src_reg_b = (uint8_t)((instruction & 0x000F)     );
 
+    debug_printf(3, "SUB: dst_reg (r%u): %u, src_reg_a (r%u): %u, src_reg_b (r%u): %u\n", 
+        dst_reg, machine.registers[dst_reg], src_reg_a, machine.registers[src_reg_a], src_reg_b, machine.registers[src_reg_b]);
     machine.registers[dst_reg] = machine.registers[src_reg_a] - machine.registers[src_reg_b];
     machine.program_counter += 2;
 }
@@ -88,6 +95,8 @@ void execute_write(uint16_t instruction) {
     src_reg_b = (uint8_t)((instruction & 0x00F0) >> 4);
     src_imm_c = (uint8_t)((instruction & 0x000F)     );
 
+    debug_printf(3, "WRITE: dst_reg (r%u): %u, src_reg_a (r%u): %u, src_imm_c: %u\n", 
+        src_reg_a, machine.registers[src_reg_a], src_reg_b, machine.registers[src_reg_b], src_imm_c);
     *(uint16_t*)(machine.memory + (machine.registers[src_reg_b] + src_imm_c)) = machine.registers[src_reg_a];
     machine.program_counter += 2;
 }
@@ -100,6 +109,8 @@ void execute_movl(uint16_t instruction) {
                                             0xFF : 
                                             0x00;
 
+    debug_printf(3, "MOVL: dst_reg (r%u): %u, src_imm: %u\n", 
+        dst_reg, machine.registers[dst_reg], src_imm);
     machine.registers[dst_reg] = (uint16_t)(upper_bits_sign_extended << 8 | src_imm);
     machine.program_counter += 2;
 }
@@ -109,6 +120,8 @@ void execute_movu(uint16_t instruction) {
     dst_reg =   (uint8_t)((instruction & 0x0F00) >> 8);
     src_imm = (uint8_t)((instruction & 0x00FF)     );
 
+    debug_printf(3, "MOVU: dst_reg (r%u): %u, src_imm: %u\n", 
+        dst_reg, machine.registers[dst_reg], src_imm);
     machine.registers[dst_reg] |= (uint16_t)(src_imm << 8);
     machine.program_counter += 2;
 }
@@ -117,6 +130,9 @@ void execute_movu(uint16_t instruction) {
 void execute_jmpz(uint16_t instruction) {
     uint8_t src_reg;
     src_reg =   (uint8_t)((instruction & 0x0F00) >> 8);
+
+    debug_printf(3, "JMPZ: src_reg (r%u): %u addr_reg: %u PC: %u\n", 
+        src_reg, machine.registers[src_reg], machine.registers[ADDR_REG_INDEX], machine.program_counter);
     machine.program_counter = machine.registers[src_reg] == 0 ? 
                                 machine.registers[ADDR_REG_INDEX] : 
                                 machine.program_counter;
@@ -142,11 +158,14 @@ void execute_input(uint16_t instruction) {
     uint8_t src_reg;
     src_reg =   (uint8_t)((instruction & 0x0F00) >> 8);
 
+    debug_printf(3, "INPUT: src_reg (r%u): %u\n", 
+        src_reg, machine.registers[src_reg]);
     machine.registers[src_reg] = (uint16_t)(0xFF00 & 0x00) | (0x00FF & (uint8_t)getc(stdin));
     machine.program_counter += 2;
 }
 
 void execute_halt() {
+    debug_printf(3, "HALT\n");
     running = false;
 }
 
@@ -157,6 +176,7 @@ void execute_next_instruction() {
     //Decode OPCODE
     uint8_t opcode = (uint8_t)((instruction & 0xF000) >> 12);
 
+    //Execute instruction
     switch (opcode)
     {
     case OPCODE_ADD:
@@ -229,15 +249,12 @@ void execute_next_instruction() {
         exit(EXIT_FAILURE);
         break;
     }
-    //Decode operands
-
-    //Execute instruction
 }
 
 int main(int argc, char *argv[]) {
 
     //Arg parsing
-    if(argc < 2 || argc > 3) {
+    if(argc < 2 || argc > 4) {
         fprintf(stderr, "Usage: gem <src_file>\n");
         exit(EXIT_FAILURE);
     }
@@ -247,8 +264,29 @@ int main(int argc, char *argv[]) {
         exit(EXIT_FAILURE);
     }
 
+    //TODO parse args
+    gcl_program_verbosity_level = 0;
+    if(argc >= 3) {
+        for(int i = 0; i < argc; i++) {
+            if(argv[i][0] == '-') {
+                if(strcmp(argv[i], "-v") != 0) {
+                    fprintf(stderr, "%sERROR%s: Unrecognize option %s!\n", GCL_RED, GCL_END, argv[i]);
+                    fprintf(stderr, "Usage: gas <src_file> <optional:output_file> <optional: -v <verbosity level [1:3]>>\n");
+                    exit(EXIT_FAILURE);
+                }
+                int arg_verbosity_level = atoi(argv[i+1]);
+                if(arg_verbosity_level == 0) {
+                    fprintf(stderr, "%sERROR%s: Failed to parse verbosity level %s!\n", GCL_RED, GCL_END, argv[i+1]);
+                    fprintf(stderr, "Usage: gas <src_file> <optional:output_file> <optional: -v <verbosity level [1:3]>>\n");
+                    exit(EXIT_FAILURE);
+                }
+                gcl_program_verbosity_level = (unsigned int)arg_verbosity_level;
+            }
+        }
+    }
+
     //Program initialization
-    printf("\n%sGEM%s: %sG%shosh %sEM%sulator Version 0.1\n\n", GCL_GREEN, GCL_END, GCL_BOLD, GCL_END, GCL_BOLD, GCL_END);
+    debug_printf(1, "\n%sGEM%s: %sG%shosh %sEM%sulator Version 0.1\n\n", GCL_GREEN, GCL_END, GCL_BOLD, GCL_END, GCL_BOLD, GCL_END);
 
 
     //Load instructions into main memory
@@ -257,11 +295,11 @@ int main(int argc, char *argv[]) {
     while(fread(&instruction, sizeof (uint8_t), 2, src_file) == 2) {
         machine.memory[address]   = instruction[0];
         machine.memory[address+1] = instruction[1];
-        printf("Addr %04X: %04X\n", address, *((uint16_t*)(machine.memory+address)));
+        debug_printf(3, "Addr %04X: %04X\n", address, *((uint16_t*)(machine.memory+address)));
         address += 2;
     }
 
-    printf("\n%sINSTRUCTIONS SUCESSFULLY LOADED INTO MAIN MEMORY! BEGINNING PROGRAM EXECUTION!\n\n%s", GCL_GREEN, GCL_END);
+    debug_printf(2, "\n%sINSTRUCTIONS SUCESSFULLY LOADED INTO MAIN MEMORY! BEGINNING PROGRAM EXECUTION!\n\n%s", GCL_GREEN, GCL_END);
 
     //Loop over instructions until program termination
     running = true;
@@ -269,7 +307,7 @@ int main(int argc, char *argv[]) {
         execute_next_instruction();
     }
 
-    printf("\n%sPROGRAM TERMINATED SUCESSFULLY! SHUTTING DOWN!\n\n%s", GCL_GREEN, GCL_END);
+    debug_printf(1, "\n%sPROGRAM TERMINATED SUCESSFULLY! SHUTTING DOWN!\n\n%s", GCL_GREEN, GCL_END);
 
     return(EXIT_SUCCESS);
 }
