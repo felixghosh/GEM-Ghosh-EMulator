@@ -1,0 +1,35 @@
+#echoes input from stdin to stdout
+movl r1 255 #start addr for string in memory
+movu r1 0
+movl r2 10  #newline char
+:read_loop
+    input r3
+    sub r4 r3 r2  #check if char was newline
+    movl r14 :read_done
+    jmpz r4       #loop done if r3 was '\n'
+
+    write r3 r1 0 #write char to memory
+    addi r1 r1 1  #inc string pointer
+    movl r14 :read_loop
+    jmpz r0
+
+:read_done
+movl r3 0
+write r3 r1 0 #write null byte instead of newline to terminate string
+
+movl r1 255 #set pointer to beginning of the string again
+movu r1 0
+:print_loop
+    read r3 r1 0
+    movl r14 :print_done
+    jmpz r3 #stop printing when we find the terminingating null byte
+
+    output r3
+    addi r1 r1 1 #inc string pointer
+    movl r14 :print_loop
+    jmpz r0
+
+:print_done
+movl r1 10 #newline
+output r1
+halt
