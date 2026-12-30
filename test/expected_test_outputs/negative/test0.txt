@@ -1,0 +1,1 @@
+[91mERROR[0m: Unknown instruction opcode '[91mF[0m' encountered at address [93m0000[0m!
