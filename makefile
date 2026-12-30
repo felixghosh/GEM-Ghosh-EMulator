@@ -13,6 +13,7 @@ release: DEBUG_FLAGS =
 release: OPTIMIZATION_FLAGS = -O3
 release: $(GEM_OBJECTS) $(LIBS) 
 	$(CC) $(FLAGS) $(INCLUDES) $(GEM_OBJECTS) $(LIBS) -o gem
+	sudo cp gem /usr/bin/gem
 
 test: debug compile_test
 	./test/test_gem
