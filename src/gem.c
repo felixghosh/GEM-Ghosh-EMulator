@@ -39,7 +39,7 @@ void execute_add(uint16_t instruction) {
     uint8_t rx, ry, rz;
     decode_a_type_instruction(instruction, &rx, &ry, &rz);
 
-    debug_printf(3, "ADD: rx (r%u): %u, ry (r%u): %u, rz (r%u): %u\n", 
+    debug_printf(3, "ADD   : rx (r%u): %u, ry (r%u): %u, rz (r%u): %u\n", 
         rx, machine.registers[rx], ry, machine.registers[ry], rz, machine.registers[rz]);
     machine.registers[rx] = machine.registers[ry] + machine.registers[rz];
     machine.program_counter += 2;
@@ -49,7 +49,7 @@ void execute_addi(uint16_t instruction) {
     uint8_t rx, ry, ix;
     decode_b_type_instruction(instruction, &rx, &ry, &ix);
 
-    debug_printf(3, "ADDI: rx (r%u): %u, ry (r%u): %u, ix: %u\n", 
+    debug_printf(3, "ADDI  : rx (r%u): %u, ry (r%u): %u, ix: %u\n", 
         rx, machine.registers[rx], ry, machine.registers[ry], ix);
     machine.registers[rx] = machine.registers[ry] + ix;
     machine.program_counter += 2;
@@ -59,7 +59,7 @@ void execute_sub(uint16_t instruction) {
     uint8_t rx, ry, rz;
     decode_a_type_instruction(instruction, &rx, &ry, &rz);
 
-    debug_printf(3, "SUB: rx (r%u): %u, ry (r%u): %u, rz (r%u): %u\n", 
+    debug_printf(3, "SUB   : rx (r%u): %u, ry (r%u): %u, rz (r%u): %u\n", 
         rx, machine.registers[rx], ry, machine.registers[ry], rz, machine.registers[rz]);
     machine.registers[rx] = machine.registers[ry] - machine.registers[rz];
     machine.program_counter += 2;
@@ -69,6 +69,8 @@ void execute_and(uint16_t instruction) {
     uint8_t rx, ry, rz;
     decode_a_type_instruction(instruction, &rx, &ry, &rz);
 
+    debug_printf(3, "AND   : rx (r%u): %u, ry (r%u): %u, rz (r%u): %u\n", 
+        rx, machine.registers[rx], ry, machine.registers[ry], rz, machine.registers[rz]);
     machine.registers[rx] = machine.registers[ry] & machine.registers[rz];
     machine.program_counter += 2;
 }
@@ -77,6 +79,8 @@ void execute_or(uint16_t instruction) {
     uint8_t rx, ry, rz;
     decode_a_type_instruction(instruction, &rx, &ry, &rz);
 
+    debug_printf(3, "OR    : rx (r%u): %u, ry (r%u): %u, rz (r%u): %u\n", 
+        rx, machine.registers[rx], ry, machine.registers[ry], rz, machine.registers[rz]);
     machine.registers[rx] = machine.registers[ry] | machine.registers[rz];
     machine.program_counter += 2;
 }
@@ -85,6 +89,8 @@ void execute_lsft(uint16_t instruction) {
     uint8_t rx, ix;
     decode_c_type_instruction(instruction, &rx, &ix);
 
+    debug_printf(3, "LSFT  : rx (r%u): %u, ix: %u\n", 
+        rx, machine.registers[rx], ix);
     machine.registers[rx] = (uint16_t)(machine.registers[rx] << ix);
     machine.program_counter += 2;
 }
@@ -93,6 +99,8 @@ void execute_read(uint16_t instruction) {
     uint8_t rx, ry, ix;
     decode_b_type_instruction(instruction, &rx, &ry, &ix);
 
+    debug_printf(3, "READ  : rx (r%u): %u, ry (r%u): %u, ix: %u\n", 
+        rx, machine.registers[rx], ry, machine.registers[ry], ix);
     machine.registers[rx] = *(uint16_t*)(machine.memory + (machine.registers[ry] + ix));
     machine.program_counter += 2;
 }
@@ -101,7 +109,7 @@ void execute_write(uint16_t instruction) {
     uint8_t rx, ry, ix;
     decode_b_type_instruction(instruction, &rx, &ry, &ix);
 
-    debug_printf(3, "WRITE: rx (r%u): %u, ry (r%u): %u, ix: %u\n", 
+    debug_printf(3, "WRITE : rx (r%u): %u, ry (r%u): %u, ix: %u\n", 
         rx, machine.registers[rx], ry, machine.registers[ry], ix);
     *(uint16_t*)(machine.memory + (machine.registers[ry] + ix)) = machine.registers[rx];
     machine.program_counter += 2;
@@ -114,7 +122,7 @@ void execute_movl(uint16_t instruction) {
                                             0xFF : 
                                             0x00;
 
-    debug_printf(3, "MOVL: rx (r%u): %u, ix: %u\n", 
+    debug_printf(3, "MOVL  : rx (r%u): %u, ix: %u\n", 
         rx, machine.registers[rx], ix);
     machine.registers[rx] = (uint16_t)(upper_bits_sign_extended << 8 | ix);
     machine.program_counter += 2;
@@ -124,7 +132,7 @@ void execute_movu(uint16_t instruction) {
     uint8_t rx, ix;
     decode_c_type_instruction(instruction, &rx, &ix);
 
-    debug_printf(3, "MOVU: rx (r%u): %u, ix: %u\n", 
+    debug_printf(3, "MOVU  : rx (r%u): %u, ix: %u\n", 
         rx, machine.registers[rx], ix);
     machine.registers[rx] |= (uint16_t)(ix << 8);
     machine.program_counter += 2;
@@ -135,7 +143,7 @@ void execute_jmpz(uint16_t instruction) {
     uint8_t rx;
     decode_d_type_instruction(instruction, &rx);
 
-    debug_printf(3, "JMPZ: rx (r%u): %u addr_reg: %u PC: %u\n", 
+    debug_printf(3, "JMPZ  : rx (r%u): %u addr_reg: %u PC: %u\n", 
         rx, machine.registers[rx], machine.registers[ADDR_REG_INDEX], machine.program_counter);
     machine.program_counter = machine.registers[rx] == 0 ? 
                                 machine.registers[ADDR_REG_INDEX] : 
@@ -145,6 +153,9 @@ void execute_jmpz(uint16_t instruction) {
 void execute_jmpnz(uint16_t instruction) {
     uint8_t rx;
     decode_d_type_instruction(instruction, &rx);
+
+    debug_printf(3, "JMPNZ : rx (r%u): %u addr_reg: %u PC: %u\n", 
+        rx, machine.registers[rx], machine.registers[ADDR_REG_INDEX], machine.program_counter);
     machine.program_counter = machine.registers[rx] != 0 ? 
                                 machine.registers[ADDR_REG_INDEX] : 
                                 machine.program_counter + 2;
@@ -154,6 +165,8 @@ void execute_output(uint16_t instruction) {
     uint8_t rx;
     decode_d_type_instruction(instruction, &rx);
 
+    debug_printf(3, "OUTPUT: rx (r%u): %u\n", 
+        rx, machine.registers[rx]);
     putc((char)(machine.registers[rx] & 0x00FF), stdout);
     machine.program_counter += 2;
 }
@@ -162,14 +175,14 @@ void execute_input(uint16_t instruction) {
     uint8_t rx;
     decode_d_type_instruction(instruction, &rx);
 
-    debug_printf(3, "INPUT: rx (r%u): %u\n", 
+    debug_printf(3, "INPUT : rx (r%u): %u\n", 
         rx, machine.registers[rx]);
     machine.registers[rx] = (uint16_t)(0xFF00 & 0x00) | (0x00FF & (uint8_t)getc(stdin));
     machine.program_counter += 2;
 }
 
 void execute_halt() {
-    debug_printf(3, "HALT\n");
+    debug_printf(3, "HALT  :\n");
     running = false;
 }
 
