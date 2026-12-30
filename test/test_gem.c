@@ -5,7 +5,7 @@
 #include <string.h>
 #include <gcl_colors.h>
 
-#define NUM_POS_TESTS    1
+#define NUM_POS_TESTS    2
 #define NUM_NEG_TESTS    1
 #define MAX_COMMAND_LEN  1024
 #define MAX_FILENAME     256
