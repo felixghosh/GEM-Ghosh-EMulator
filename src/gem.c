@@ -115,7 +115,7 @@ void execute_movu(uint16_t instruction) {
 
     debug_printf(3, "MOVU  : rx (r%u): %u, ix: %u\n", 
         rx, machine.registers[rx], ix);
-    machine.registers[rx] |= (uint16_t)(ix << 8);
+    machine.registers[rx] = ((uint16_t)(ix << 8) & 0xFF00) | (machine.registers[rx] & 0x00FF);
     machine.program_counter += 2;
 }
 
@@ -283,6 +283,8 @@ int main(int argc, char *argv[]) {
 
     //Program initialization
     debug_printf(1, "\n%sGEM%s: %sG%shosh %sEM%sulator Version 0.1\n\n", GCL_GREEN, GCL_END, GCL_BOLD, GCL_END, GCL_BOLD, GCL_END);
+    if(gcl_program_verbosity_level >= 2)
+        print_regs(  &machine);
 
     //Load instructions into main memory
     uint8_t instruction[2];

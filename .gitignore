@@ -4,3 +4,4 @@ gem
 a_moment_to_remember
 test/test_outputs
 test/test_gem
+out.bin
