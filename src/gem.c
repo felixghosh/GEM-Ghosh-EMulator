@@ -261,7 +261,6 @@ int main(int argc, char *argv[]) {
         exit(EXIT_FAILURE);
     }
 
-    //TODO parse args
     gcl_program_verbosity_level = 0;
     if(argc >= 3) {
         for(int i = 0; i < argc; i++) {
