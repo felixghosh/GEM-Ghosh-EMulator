@@ -1,0 +1,16 @@
+#Prints the alphabet
+movl r1 65 #'A' char
+movl r2 25 # loop index
+movl r3 1  # dec ammount
+:loop
+    output r1
+    movl r14 :done
+    jmpz r2
+    addi r1 r1 1
+    sub r2 r2 r3
+    movl r14 :loop
+    jmpz r0
+:done
+movl r1 10 #newline
+output r1
+halt
