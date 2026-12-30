@@ -135,7 +135,7 @@ void execute_jmpz(uint16_t instruction) {
         src_reg, machine.registers[src_reg], machine.registers[ADDR_REG_INDEX], machine.program_counter);
     machine.program_counter = machine.registers[src_reg] == 0 ? 
                                 machine.registers[ADDR_REG_INDEX] : 
-                                machine.program_counter;
+                                machine.program_counter + 2;
 }
 
 void execute_jmpnz(uint16_t instruction) {
@@ -143,7 +143,7 @@ void execute_jmpnz(uint16_t instruction) {
     src_reg =   (uint8_t)((instruction & 0x0F00) >> 8);
     machine.program_counter = machine.registers[src_reg] != 0 ? 
                                 machine.registers[ADDR_REG_INDEX] : 
-                                machine.program_counter;
+                                machine.program_counter + 2;
 }
 
 void execute_output(uint16_t instruction) {
