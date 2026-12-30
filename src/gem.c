@@ -8,33 +8,13 @@
 
 #include "gem.h"
 #include "util.h"
+#include "decode.h"
 
 gisa_machine_t machine = {0};
 bool running = false;
 
 char *src_filename;
 FILE *src_file;
-
-void decode_a_type_instruction(uint16_t instr, uint8_t *rx, uint8_t *ry, uint8_t *rz) {
-    *rx = (uint8_t)((instr & 0x0F00) >> 8);
-    *ry = (uint8_t)((instr & 0x00F0) >> 4);
-    *rz = (uint8_t)((instr & 0x000F)     );
-}
-
-void decode_b_type_instruction(uint16_t instr, uint8_t *rx, uint8_t *ry, uint8_t *ix) {
-    *rx = (uint8_t)((instr & 0x0F00) >> 8);
-    *ry = (uint8_t)((instr & 0x00F0) >> 4);
-    *ix = (uint8_t)((instr & 0x000F)     );
-}
-
-void decode_c_type_instruction(uint16_t instr, uint8_t *rx, uint8_t *ix) {
-    *rx = (uint8_t)((instr & 0x0F00) >> 8);
-    *ix = (uint8_t)((instr & 0x00FF)     );
-}
-
-void decode_d_type_instruction(uint16_t instr, uint8_t *rx) {
-    *rx = (uint8_t)((instr & 0x0F00) >> 8);
-}
 
 void execute_add(uint16_t instruction) {
     uint8_t rx, ry, rz;
