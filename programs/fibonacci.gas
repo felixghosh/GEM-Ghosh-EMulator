@@ -1,0 +1,23 @@
+#calculates the 10th Fibonacci number
+movl r1 1  #term1
+movl r2 0  #term2
+movl r3 0  #sum
+movl r4 10 #limit
+movl r5 1  #iteration
+
+:loop
+    addi r2 r1 0  #store n-2 in r2
+    addi r1 r3 0  #store n-1 in r1
+    add  r3 r1 r2 #r3 = fib(n)
+
+    sub r6 r4 r5  #r6 = 10 - iteration
+    movl r14 :loop_done
+    jmpz r6
+
+    addi r5 r5 1  #increment iteration
+    movl r14 :loop
+    jmpz r0
+
+:loop_done
+    #r3 now contains the 10th fib number
+    halt
